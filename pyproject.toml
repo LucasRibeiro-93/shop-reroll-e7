@@ -7,6 +7,7 @@ name = "secret-shop-bot"
 version = "0.1.0"
 description = "Secret Shop refresh automation for the Epic Seven PC client"
 requires-python = ">=3.11"
+license = {text = "MIT"}
 # Core: capture, input (Win32 via ctypes, no pywin32 needed), logs.
 dependencies = [
     "numpy>=1.26",

@@ -1,0 +1,14 @@
+# Arquivos .bat precisam de CRLF para o cmd.exe interpretar labels e goto corretamente.
+*.bat text eol=crlf
+
+# Fora do pacote de release (git archive e o "Source code" das releases do GitHub):
+# só o que serve para desenvolver o bot, não para usá-lo.
+/tests/                         export-ignore
+/docs/                          export-ignore
+/.idea/                         export-ignore
+/.github/                       export-ignore
+/secret_shop_bot/tools/         export-ignore
+/run_spike.bat                  export-ignore
+/plano-execucao-secret-shop-reroll.md export-ignore
+/.gitignore                     export-ignore
+/.gitattributes                 export-ignore
