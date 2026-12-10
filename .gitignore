@@ -6,3 +6,6 @@ venv/
 .pytest_cache/
 runs/
 .idea/workspace.xml
+
+# Capturas originais (fonte das fixtures): ficam só localmente
+docs/screenshots/
