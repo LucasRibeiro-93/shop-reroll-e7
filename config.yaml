@@ -1,0 +1,63 @@
+# Parametrização do bot. Valores ausentes usam os padrões de secret_shop_bot/config.py.
+
+window:
+  title: "Epic Seven"
+  title_match: exact          # exact | contains
+  client_size: [1280, 720]
+  auto_resize: true
+
+capture:
+  backend: printwindow        # Fase 0 (2026-11-13): funciona com a janela coberta. mss não.
+
+input:
+  backend: postmessage        # Fase 0: clique, wheel e drag via PostMessage funcionam (mouse não se move)
+  scroll_method: wheel        # Fase 0: wheel e drag funcionam nos dois sentidos
+  wheel_px_per_notch: 70      # só estimativa inicial: medido 50–70px/passo, varia; cada rolagem é medida na imagem
+  borrow_idle_ms: 1500        # só para mouse_borrow
+
+detection:
+  mode: hybrid                # template | ocr | hybrid
+  hybrid_strategy: confirm    # confirm | either
+  template_threshold: 0.88
+  ocr_engine: rapidocr        # rapidocr | tesseract
+  ocr_similarity: 0.85
+
+targets:
+  - name: Covenant Bookmarks
+    template: covenant_icon.png
+    expected_price: 184000
+    quantity: 5               # bookmarks por compra
+  - name: Mystic Medals
+    template: mystic_icon.png
+    expected_price: 280000
+    quantity: 50              # medalhas por compra
+
+humanize:
+  iteration_delay_s: [1.5, 3.5]
+  action_delay_median_ms: 450
+  long_break_every: [25, 60]
+  long_break_s: [10, 30]
+
+stop:
+  # max_refreshes: o bot pergunta ao iniciar (ou use --max-refreshes N). Se preenchido aqui, vira o valor
+  # sugerido na pergunta (Enter aceita) e é o usado com --yes.
+  max_refreshes:
+  # Pisos: o bot nunca deixa o saldo cair abaixo deles. Se ficarem vazios o bot roda mesmo assim,
+  # mas avisa ao iniciar que não há piso (pode gastar tudo).
+  min_skystones: 3000
+  min_gold: 2000000
+  panic_key: Ctrl+F12          # F12 sozinho já é usado por outro programa neste PC (ex.: Steam)
+  pause_key: Ctrl+F11
+  unexpected_screen_retries: 3
+  refresh_cost: 3             # skystones por refresh
+  # Saldo no início da sessão: o bot lê gold e skystones no topo da tela do jogo ao iniciar e confere
+  # de novo a cada refresh. Só é usado se a leitura falhar; --gold/--skystones têm prioridade sobre a tela.
+  initial_gold:
+  initial_skystones:
+
+audit:
+  save_purchases: true
+  save_every_shop: true
+  shop_jpeg_quality: 70
+
+dry_run: false                # true = detecta e loga, mas não confirma compras/refresh

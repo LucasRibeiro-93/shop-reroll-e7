@@ -1,0 +1,26 @@
+# Expected detector output for each fixture (imported from docs/screenshots with import_screenshots).
+# targets: rows fully visible in the list, top to bottom.
+
+shop_top_no_targets:     {source: 1794605831561_image.png, screen: shop, targets: []}
+shop_mystic_available:   {source: 1794606287546_image.png, screen: shop, targets: [{name: Mystic Medals, available: true}]}
+shop_mystic_bought:      {source: 1794606339078_image.png, screen: shop, targets: [{name: Mystic Medals, available: false}]}
+shop_covenant_available: {source: 1794606569046_image.png, screen: shop, targets: [{name: Covenant Bookmarks, available: true}]}
+shop_covenant_bought:    {source: 1794606653042_image.png, screen: shop, targets: [{name: Covenant Bookmarks, available: false}]}
+# Right after a purchase: the bought item pops up as an animated notification at the top of the list.
+# It must never be detected as a row, and notification_visible() must report it.
+# In notification_b the sparkles cover the real bought Mystic row (score 0.57), so it's missed until the
+# notification fades; the buy flow waits for that before verifying 0/1.
+notification_a:          {source: img.png,   screen: shop, notification: true, targets: [{name: Covenant Bookmarks, available: false}]}
+notification_b:          {source: img_1.png, screen: shop, notification: true, targets: []}
+# A bought target row scrolled half under the top bar: its price coin is hidden, but it's a row, not a
+# notification (live bug 2026-11-13: the bot waited forever for this "notification" to fade).
+bought_row_under_header:      {source: img_2.png, screen: shop, notification: false, targets: []}
+bought_row_under_header_live: {source: runs/2026-11-13_205009 errors/not_settled, screen: shop, notification: false, targets: []}
+bought_covenant_under_header_synthetic: {source: bought_row_under_header with the bought Covenant icon pasted in, screen: shop, notification: false, targets: []}
+dialog_buy_covenant:    {source: 1794606488923_image.png, screen: buy_dialog, dialog_item: Covenant Bookmarks}
+dialog_buy_mystic:       {source: "Screenshot 2026-11-13 194926.png", screen: buy_dialog, dialog_item: Mystic Medals}
+dialog_refresh:          {source: 1794606728011_image.png, screen: refresh_dialog}
+
+# Single-row crops (not full screens): used to check the templates match the original-resolution rows.
+row_mystic_available:    {source: 1794606183157_image.png, row: Mystic Medals}
+row_covenant_available:  {source: 1794606527157_image.png, row: Covenant Bookmarks}

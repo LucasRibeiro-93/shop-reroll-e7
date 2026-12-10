@@ -1,0 +1,58 @@
+# Screen layout in pixels of the reference client area (1280×720). Boxes are [x0, y0, x1, y1].
+# Detectors scale everything to the actual frame size.
+# Re-cut templates after editing: python -m secret_shop_bot.tools.calibrate
+
+reference_size: [1280, 720]
+
+# Template sources (paths relative to the project root) and the box to cut from each.
+templates:
+  mystic_icon:      {source: tests/fixtures/shop_mystic_available.png,   box: [560, 318, 644, 404]}
+  covenant_icon:    {source: tests/fixtures/shop_covenant_available.png, box: [559, 536, 643, 622]}
+  shop_title:       {source: tests/fixtures/shop_top_no_targets.png,     box: [60, 25, 205, 62]}
+  buy_dialog_text:  {source: tests/fixtures/dialog_buy_covenant.png,     box: [455, 225, 825, 258]}
+  refresh_dialog_text: {source: tests/fixtures/dialog_refresh.png,       box: [525, 308, 752, 340]}
+  price_coin:       {source: tests/fixtures/shop_mystic_available.png,   box: [1071, 316, 1107, 350]}
+
+# Where to search.
+rois:
+  list: [420, 90, 1265, 720]
+  shop_title: [20, 10, 260, 80]
+  buy_dialog_text: [380, 190, 900, 290]
+  refresh_dialog_text: [450, 280, 830, 370]
+  buy_dialog_item: [470, 300, 900, 450]   # icon + name of the item inside the buy dialog
+  buy_dialog_price: [600, 480, 760, 540]  # price inside the dialog's Buy button (OCR)
+  notification: [380, 20, 960, 220]       # top band where the post-purchase notification pops up
+  balance: [690, 12, 975, 56]             # gold and skystones in the top bar (stops before the bell)
+
+# Fixed buttons.
+buttons:
+  refresh: [66, 633, 366, 693]
+  buy_dialog_buy: [598, 480, 898, 540]
+  buy_dialog_cancel: [380, 480, 578, 540]
+  refresh_dialog_confirm: [648, 432, 846, 492]
+  refresh_dialog_cancel: [432, 432, 630, 492]
+
+# Row geometry, as offsets [dx0, dy0, dx1, dy1] from the top-left of a matched item-icon template.
+row:
+  box: [-125, -30, 690, 110]
+  buy_button: [505, 39, 687, 92]
+  name_text: [125, 20, 450, 60]
+  # Window where the row's gold-coin price icon must be (measured at dx=511, dy=-2). An item icon without
+  # it is not a shop row, e.g. the "item obtained" notification that pops up at the top after a purchase.
+  price_coin_search: [495, -15, 565, 50]
+
+# Scales tried when matching item icons inside the buy dialog (measured: same size as the list, 1.0).
+dialog_icon_scales: [0.96, 1.0, 1.04]
+
+# Frames with a known balance [gold, skystones], used to cut the digit templates (templates/digits/0-9.png).
+# Together they must contain every digit 0-9. Only undimmed shop screens (dialogs darken the top bar).
+balance_sources:
+  tests/fixtures/shop_top_no_targets.png:     [31281704, 22648]
+  tests/fixtures/shop_mystic_available.png:   [31281704, 22525]
+  tests/fixtures/shop_mystic_bought.png:      [31001704, 22525]
+  tests/fixtures/shop_covenant_available.png: [31001704, 22435]
+  tests/fixtures/shop_covenant_bought.png:    [30817704, 22435]
+  tests/fixtures/notification_a.png:          [29245781, 22147]
+  tests/fixtures/notification_b.png:          [28777704, 22120]
+  tests/fixtures/bought_row_under_header.png: [27481704, 21622]
+  tests/fixtures/bought_row_under_header_live.png: [27481704, 21622]
