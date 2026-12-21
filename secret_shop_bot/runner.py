@@ -73,6 +73,7 @@ class Status:
     dialogs_cancelled: int
     elapsed_s: float
     dry_run: bool
+    session_dir: str = ""        # runs/<session>: where this session's records go
 
 
 class Runner:
@@ -172,7 +173,7 @@ class Runner:
         L = self.ledger
         return Status(self.iterations, L.refreshes, self.cfg.stop.max_refreshes, L.gold, L.skystones,
                       L.gold_spent, L.skystones_spent, dict(L.bought), L.dialogs_cancelled,
-                      self.clock() - started, self.cfg.dry_run)
+                      self.clock() - started, self.cfg.dry_run, str(getattr(self.bot.audit, "dir", "")))
 
     def report_status(self, started: float) -> None:
         if self.on_status is None:

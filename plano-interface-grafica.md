@@ -31,10 +31,10 @@
 - `main.py` usa o `session.py`; a confirmação do modo real avisa quando falta o dry-run.
 - Verificação nova: escala do Windows (`GetDpiForWindow`).
 
-### Fase B — a interface (`secret_shop_bot/gui/`)
+### Fase B — a interface (`secret_shop_bot/gui/`) ✅
 - `app.py` (janela e etapas), `worker.py` (thread do bot + fila de eventos), `log_view.py`
-  (log colorido, filtro Normal/Detalhado, rolar sozinho, copiar), `settings_form.py` (campos validados com
-  `config.validate`), `vendor/sv_ttk/`.
+  (log colorido, filtro Normal/Detalhado, rolar sozinho, copiar), `model.py` (regras sem Tk: leitura do
+  formulário, configuração da sessão, o que impede cada tipo de execução), `vendor/sv_ttk/`.
 - `python -m secret_shop_bot.gui` e `run_gui.bat` (usa `pythonw`, prepara o `.venv` como os outros `.bat`).
 - Fechar a janela com o bot rodando: pergunta, pede parada e espera a thread (o `cleanup()` cancela diálogos).
 
