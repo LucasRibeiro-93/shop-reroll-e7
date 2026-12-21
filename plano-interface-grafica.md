@@ -38,9 +38,15 @@
 - `python -m secret_shop_bot.gui` e `run_gui.bat` (usa `pythonw`, prepara o `.venv` como os outros `.bat`).
 - Fechar a janela com o bot rodando: pergunta, pede parada e espera a thread (o `cleanup()` cancela diálogos).
 
-### Fase C — salvar configuração
-- Valores da interface valem para a sessão. "Salvar como padrão" grava os campos editados no `config.yaml`
-  preservando comentários (edição pontual das linhas, sem dependência nova).
+### Fase C — salvar configuração ✅
+- Valores da interface valem para a sessão. "Salvar como padrão" grava:
+  - no `config.yaml` (vale também para os `.bat`): `stop.max_refreshes`, `stop.min_skystones`,
+    `stop.min_gold`, `input.backend`. Edição pontual das linhas (`config_edit.py`), sem dependência nova:
+    comentários, alinhamento, CRLF e BOM ficam como estavam; o resultado é validado pelo carregador normal
+    antes de substituir o arquivo, e a versão anterior fica em `config.yaml.bak`;
+  - no `interface.json` (só da interface): refreshes do teste e itens marcados. Os itens não vão para o
+    `config.yaml` porque desmarcar um apagaria a definição dele (ícone, preço).
+- O saldo digitado à mão nunca é salvo.
 
 ### Fase D — acabamento
 - README: seção "Usando a interface", `run_gui.bat` como caminho principal. Opcional: `.exe` via PyInstaller.

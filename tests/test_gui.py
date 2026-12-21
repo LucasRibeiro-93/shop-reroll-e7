@@ -181,3 +181,34 @@ def test_dry_run_warning_follows_the_record(app):
     assert "Teste sem gastar feito" in app.banner.cget("text")
     app.target_vars["Mystic Medals"].set(False)  # other targets = other configuration
     assert "ainda não rodou o teste" in app.banner.cget("text")
+
+
+def test_save_as_default_writes_config_and_interface_prefs(tk_root, tmp_path):
+    import shutil
+    import tkinter as tk
+    from pathlib import Path
+    from secret_shop_bot.config import load_config
+    from secret_shop_bot.gui.app import App
+
+    cfg_path = tmp_path / "config.yaml"
+    shutil.copy(Path(__file__).parent.parent / "config.yaml", cfg_path)
+    a = App(tk.Toplevel(tk_root), load_config(cfg_path), dark=True, config_path=cfg_path)
+    try:
+        a.vars["real_refreshes"].set("150")
+        a.vars["min_gold"].set("")
+        a.vars["test_refreshes"].set("3")
+        a.vars["gold"].set("999")                      # typed balance: never saved
+        a.target_vars["Mystic Medals"].set(False)
+        a.on_save()
+        saved = load_config(cfg_path)
+        assert (saved.stop.max_refreshes, saved.stop.min_gold) == (150, None)
+        assert saved.stop.initial_gold is None and len(saved.targets) == 2
+        assert a.base.stop.max_refreshes == 150 and "Salvo como padrão" in a.banner.cget("text")
+    finally:
+        a.shutdown()
+    b = App(tk.Toplevel(tk_root), load_config(cfg_path), dark=True, config_path=cfg_path)
+    try:
+        assert b.vars["test_refreshes"].get() == "3" and b.vars["real_refreshes"].get() == "150"
+        assert not b.target_vars["Mystic Medals"].get() and b.target_vars["Covenant Bookmarks"].get()
+    finally:
+        b.shutdown()

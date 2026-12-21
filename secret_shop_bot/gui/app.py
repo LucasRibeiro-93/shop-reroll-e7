@@ -29,8 +29,10 @@ DRY_RUN_WARNING = ("⚠  Você ainda não rodou o teste sem gastar com esta conf
 
 
 class App:
-    def __init__(self, root: tk.Tk, base_cfg, dark: bool):
+    def __init__(self, root: tk.Tk, base_cfg, dark: bool, config_path: str | Path = "config.yaml"):
         self.root, self.base, self.dark = root, base_cfg, dark
+        self.config_path = Path(config_path)
+        self.prefs = model.load_prefs(model.prefs_path(self.config_path))
         self.events: queue.Queue = queue.Queue()
         self._log_handler = attach_log(self.events)
         self.worker = Worker(self.events)
@@ -53,8 +55,8 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         root.report_callback_exception = self._callback_error
         root.columnconfigure(0, weight=1)
-        root.rowconfigure(2, weight=3)
-        root.rowconfigure(3, weight=2)
+        root.rowconfigure(2, weight=0)  # settings/tabs always get the height they need
+        root.rowconfigure(3, weight=1)  # the log takes what is left
 
         self._build_steps()
         self._build_banner()
@@ -100,7 +102,7 @@ class App:
         box.grid(row=0, column=0, sticky="nsw", padx=(0, 12))
         s = self.base.stop
         self.vars = {
-            "test_refreshes": tk.StringVar(value="5"),
+            "test_refreshes": tk.StringVar(value=str(self.prefs.get("test_refreshes", 5))),
             "real_refreshes": tk.StringVar(value="" if s.max_refreshes is None else str(s.max_refreshes)),
             "min_skystones": tk.StringVar(value="" if s.min_skystones is None else str(s.min_skystones)),
             "min_gold": tk.StringVar(value="" if s.min_gold is None else str(s.min_gold)),
@@ -119,8 +121,11 @@ class App:
 
         ttk.Label(box, text="Comprar").grid(row=5, column=0, sticky="w", pady=(12, 2))
         self.target_vars = {}
+        chosen = self.prefs.get("targets")
+        if chosen is not None and not set(chosen) & {t.name for t in self.base.targets}:
+            chosen = None  # saved names no longer in config.yaml: start with everything checked
         for i, t in enumerate(self.base.targets):
-            v = tk.BooleanVar(value=True)
+            v = tk.BooleanVar(value=chosen is None or t.name in chosen)
             v.trace_add("write", lambda *_: self.update_steps())
             cb = ttk.Checkbutton(box, text=t.name, variable=v)
             cb.grid(row=6 + i, column=0, columnspan=2, sticky="w")
@@ -144,8 +149,13 @@ class App:
             e = ttk.Entry(self.adv, textvariable=self.vars[key], width=12)
             e.grid(row=2 + i, column=1, sticky="e", padx=(10, 0), pady=3)
             self.form_widgets.append(e)
-        ttk.Label(self.adv, text="Saldo vazio = ler da tela do jogo", foreground="#8a8a8a",
+        ttk.Label(self.adv, text="Saldo vazio = ler da tela do jogo (não é salvo)", foreground="#8a8a8a",
                   font=("Segoe UI", 8)).grid(row=4, column=0, columnspan=2, sticky="w")
+
+        box.rowconfigure(r + 2, weight=1)
+        self.save_btn = ttk.Button(box, text="Salvar como padrão", command=self.on_save)
+        self.save_btn.grid(row=r + 3, column=0, columnspan=2, sticky="ew", pady=(14, 0))
+        self.form_widgets.append(self.save_btn)
 
     def _build_tabs(self, parent) -> None:
         self.tabs = ttk.Notebook(parent)
@@ -296,6 +306,31 @@ class App:
         self.stop_btn.state(["disabled"])
         self.pending = None
         self.update_steps()
+
+    # --- actions ---------------------------------------------------------------------------------
+    def on_save(self) -> None:
+        """Make the form the default: shared values go to config.yaml (comments kept), the rest to interface.json."""
+        from secret_shop_bot.config import ConfigError, load_config
+        from secret_shop_bot.config_edit import save_values
+
+        values = self.read_form()
+        if values is None:
+            return
+        if not values.targets:
+            messagebox.showwarning("Configuração", "Marque pelo menos um item para comprar", parent=self.root)
+            return
+        try:
+            save_values(self.config_path, model.config_updates(values))
+            self.base = load_config(self.config_path)
+            self.prefs = model.prefs_from(values)
+            model.save_prefs(model.prefs_path(self.config_path), self.prefs)
+        except (ConfigError, OSError) as e:
+            log.error("não consegui salvar a configuração: %s", e)
+            messagebox.showerror("Salvar como padrão", f"Não consegui salvar:\n\n{e}", parent=self.root)
+            return
+        log.info("configuração salva como padrão em %s", self.config_path)
+        self.say("ok", f"✔  Salvo como padrão em {self.config_path.name}. "
+                       "Os arquivos .bat também passam a usar os refreshes, os pisos e o envio de cliques salvos.")
 
     # --- actions ---------------------------------------------------------------------------------
     def on_verify(self) -> None:
@@ -639,7 +674,7 @@ def main(argv=None) -> int:
         messagebox.showerror("Secret Shop Bot", f"O arquivo de configuração tem um problema:\n\n{e}")
         root.destroy()
         return 2
-    App(root, cfg, dark)
+    App(root, cfg, dark, args.config)
     root.deiconify()
     dark_title_bar(root, dark)
     root.mainloop()

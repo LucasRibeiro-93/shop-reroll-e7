@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import copy
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from secret_shop_bot.session import FAIL, CheckItem, Preflight, missing_floors
 
@@ -88,3 +90,42 @@ def money(v: int | None) -> str:
 def hms(seconds: float) -> str:
     s = int(seconds)
     return f"{s // 3600:d}h{s % 3600 // 60:02d}m{s % 60:02d}s"
+
+
+# --- "Salvar como padrão" ---------------------------------------------------------------------
+PREFS_FILE = "interface.json"   # interface-only choices, next to config.yaml
+
+
+def config_updates(values: FormValues) -> dict[tuple[str, str], object]:
+    """What goes to config.yaml: values the command line uses too. The typed balance is per session only."""
+    return {("stop", "max_refreshes"): values.real_refreshes,
+            ("stop", "min_skystones"): values.min_skystones,
+            ("stop", "min_gold"): values.min_gold,
+            ("input", "backend"): values.input_backend}
+
+
+def prefs_from(values: FormValues) -> dict:
+    return {"test_refreshes": values.test_refreshes, "targets": list(values.targets)}
+
+
+def prefs_path(config_path: str | Path) -> Path:
+    return Path(config_path).with_name(PREFS_FILE)
+
+
+def load_prefs(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out = {}
+    if isinstance(data.get("test_refreshes"), int) and data["test_refreshes"] > 0:
+        out["test_refreshes"] = data["test_refreshes"]
+    if isinstance(data.get("targets"), list) and all(isinstance(n, str) for n in data["targets"]):
+        out["targets"] = data["targets"]
+    return out
+
+
+def save_prefs(path: Path, prefs: dict) -> None:
+    path.write_text(json.dumps(prefs, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
