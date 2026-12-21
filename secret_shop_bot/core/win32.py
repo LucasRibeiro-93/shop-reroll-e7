@@ -118,6 +118,18 @@ def class_name(hwnd) -> str:
     return buf.value
 
 
+def window_dpi(hwnd) -> int | None:
+    """DPI of the monitor the window is on (96 = 100% scale), or None on Windows without GetDpiForWindow.
+    Only meaningful after enable_dpi_awareness(): an unaware process is always told 96."""
+    try:
+        fn = user32.GetDpiForWindow
+    except AttributeError:  # Windows older than 10 1607
+        return None
+    fn.restype = wintypes.UINT
+    fn.argtypes = [wintypes.HWND]
+    return int(fn(hwnd)) or None
+
+
 def enable_dpi_awareness() -> str:
     """Make coordinates physical pixels regardless of Windows display scaling.
 

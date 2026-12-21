@@ -197,3 +197,22 @@ def test_without_floors_only_max_refreshes_stops(det, tmp_path):
     assert runner.refresh_blocker() is None
     runner.ledger.refreshes = 2
     assert "limite de refreshes" in runner.refresh_blocker()
+
+
+def test_on_status_reports_each_iteration_and_the_final_numbers(det, tmp_path):
+    game = FakeGame(det, BOTH)
+    runner, *_ = setup(det, game, tmp_path, stop={"max_refreshes": 2})
+    seen = []
+    runner.on_status = seen.append
+    s = runner.run()
+    assert [st.iteration for st in seen] == [1, 2, 3, 3]
+    assert seen[-1].refreshes == s.ledger.refreshes == 2 and seen[-1].dry_run
+    assert seen[-1].dialogs_cancelled == s.ledger.dialogs_cancelled
+
+
+def test_on_status_failure_does_not_stop_the_bot(det, tmp_path):
+    game = FakeGame(det, BOTH)
+    runner, *_ = setup(det, game, tmp_path, stop={"max_refreshes": 1})
+    runner.on_status = lambda st: 1 / 0
+    s = runner.run()
+    assert s.clean_stop and s.ledger.refreshes == 1

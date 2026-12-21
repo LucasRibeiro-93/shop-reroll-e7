@@ -56,13 +56,32 @@ class Summary:
     dry_run: bool
     clean_stop: bool             # True for limits/panic; False for unexpected screens and errors
     debug_report: str | None = None  # folder with everything needed to diagnose an error stop
+    session_dir: str | None = None   # runs/<session>, filled in by session.run_session
+
+
+@dataclass
+class Status:
+    """Progress snapshot sent to on_status once per iteration (for the interface)."""
+    iteration: int
+    refreshes: int
+    max_refreshes: int | None
+    gold: int | None
+    skystones: int | None
+    gold_spent: int
+    skystones_spent: int
+    bought: dict[str, int]
+    dialogs_cancelled: int
+    elapsed_s: float
+    dry_run: bool
 
 
 class Runner:
     def __init__(self, cfg: SimpleNamespace, bot: ShopBot, control: Control,
                  clock: Callable[[], float] = time.monotonic, beep: Callable[[], None] | None = None,
-                 read_balance: Callable[[np.ndarray], Balance | None] | None = None):
+                 read_balance: Callable[[np.ndarray], Balance | None] | None = None,
+                 on_status: Callable[[Status], None] | None = None):
         self.cfg = cfg
+        self.on_status = on_status
         self.read_balance = read_balance
         self.bot = bot
         self.control = control
@@ -149,6 +168,20 @@ class Runner:
         return (f"iteração {self.iterations} | refresh {L.refreshes}/{self.cfg.stop.max_refreshes or '∞'} | {bal} | "
                 f"comprados: {items} | {_hms(self.clock() - started)}")
 
+    def snapshot(self, started: float) -> Status:
+        L = self.ledger
+        return Status(self.iterations, L.refreshes, self.cfg.stop.max_refreshes, L.gold, L.skystones,
+                      L.gold_spent, L.skystones_spent, dict(L.bought), L.dialogs_cancelled,
+                      self.clock() - started, self.cfg.dry_run)
+
+    def report_status(self, started: float) -> None:
+        if self.on_status is None:
+            return
+        try:
+            self.on_status(self.snapshot(started))
+        except Exception:  # a display problem must never stop the bot
+            log.debug("falha no on_status", exc_info=True)
+
     # --- loop -------------------------------------------------------------------------
     def run(self, dialog_test: bool = False) -> Summary:
         hz, bot = self.bot.hz, self.bot
@@ -170,6 +203,7 @@ class Runner:
                     bot.dialog_test()
                 self.sync_balance(scan.frame)
                 log.info("%s", self.status(started))
+                self.report_status(started)
 
                 blocker = self.refresh_blocker()
                 if blocker:
@@ -206,6 +240,7 @@ class Runner:
             log.exception("erro inesperado")
             reason, clean, error = f"erro inesperado: {type(e).__name__}: {e}", False, e
             self.beep()
+        self.report_status(started)  # final numbers (the last refresh is counted after the last report)
         report = None
         if not clean:
             # Written before any cleanup click, so the frames show the screen exactly as the bot left it.

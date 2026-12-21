@@ -1,0 +1,56 @@
+# Plano — Interface gráfica do Secret Shop Bot
+
+## Decisões
+
+| Tema | Decisão |
+|---|---|
+| Biblioteca | **Tkinter + sv-ttk** (tema Windows 11). O sv-ttk (MIT, ~100 KB, Python puro) vai copiado dentro do projeto: o usuário não instala nada a mais |
+| Threads | Interface na thread principal; o bot numa thread de trabalho. Parar/pausar usam o `Control` (thread-safe); Ctrl+F12/Ctrl+F11 continuam valendo |
+| Logs ao vivo | `logging.Handler` → `queue.Queue` → leitura pela interface a cada ~100 ms (`after()`) |
+| Dry-run antes do real | **Não bloqueia.** Sem um dry-run limpo com a mesma configuração, a interface mostra um aviso e a confirmação do modo real repete o aviso ("Rodar mesmo assim" / "Fazer o teste primeiro") |
+| Linha de comando | Continua funcionando igual (`.bat`, `--yes`, testes) |
+
+## Fluxo do usuário
+
+1. **Verificar sistema** (não clica): componentes, janela, escala 100%, tamanho 1280×720, captura, tela do
+   Secret Shop, saldo, teclas, pisos e situação do dry-run. Cada falha vem com o que fazer. Mostra a
+   imagem anotada do que o bot enxerga.
+2. **Teste sem gastar (dry-run)**: poucos refreshes, cancelando os diálogos; resumo no fim.
+3. **Rodar de verdade**: confirmação com saldo, pisos, limite e alvos (e o aviso de dry-run, se faltar).
+
+## Fases
+
+### Fase A — separar a lógica das perguntas do terminal ✅
+- `secret_shop_bot/session.py`: `preflight()` → `Preflight` (lista de `CheckItem` ok/aviso/falha com dica),
+  `check_frame()` → `CheckResult` (com imagem anotada), `run_session()` → `Summary` (aceita `Control` e
+  `on_status` de fora; levanta `SessionError` se não puder começar), `open_game()` para o `--snapshot`.
+- Registro do dry-run: `runs/.dry_run_ok.json` guarda, por *fingerprint* da configuração (seções window,
+  capture, input, detection, targets), quando houve o último dry-run limpo com pelo menos 1 refresh.
+  Limites, pisos e saldo não entram no fingerprint.
+- `Runner`: `on_status(Status)` a cada iteração e no fim; `Summary.session_dir`.
+- `main.py` usa o `session.py`; a confirmação do modo real avisa quando falta o dry-run.
+- Verificação nova: escala do Windows (`GetDpiForWindow`).
+
+### Fase B — a interface (`secret_shop_bot/gui/`)
+- `app.py` (janela e etapas), `worker.py` (thread do bot + fila de eventos), `log_view.py`
+  (log colorido, filtro Normal/Detalhado, rolar sozinho, copiar), `settings_form.py` (campos validados com
+  `config.validate`), `vendor/sv_ttk/`.
+- `python -m secret_shop_bot.gui` e `run_gui.bat` (usa `pythonw`, prepara o `.venv` como os outros `.bat`).
+- Fechar a janela com o bot rodando: pergunta, pede parada e espera a thread (o `cleanup()` cancela diálogos).
+
+### Fase C — salvar configuração
+- Valores da interface valem para a sessão. "Salvar como padrão" grava os campos editados no `config.yaml`
+  preservando comentários (edição pontual das linhas, sem dependência nova).
+
+### Fase D — acabamento
+- README: seção "Usando a interface", `run_gui.bat` como caminho principal. Opcional: `.exe` via PyInstaller.
+
+## Testes
+- `session` e `Runner.on_status` com o `tests/fakegame.py` (sem jogo, sem interface).
+- `worker`: sessão falsa → fila recebe log, status e fim; `stop()` encerra a thread.
+- Manual: verificar → dry-run de 3 refreshes → real de 1–2 refreshes.
+
+## Cuidados
+- `enable_dpi_awareness()` antes de criar o Tk.
+- Nada de captura/detecção na thread da interface (verificação também roda no worker).
+- Teclas globais sempre liberadas no `finally`, senão a segunda sessão falha com "tecla já em uso".

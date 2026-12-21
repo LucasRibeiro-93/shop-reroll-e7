@@ -12,7 +12,7 @@ from secret_shop_bot.core.audit import Audit  # noqa: E402
 from secret_shop_bot.core.control import Control  # noqa: E402
 from secret_shop_bot.core.humanize import Humanizer  # noqa: E402
 from secret_shop_bot.flows import ShopBot  # noqa: E402
-from secret_shop_bot.main import apply_balance  # noqa: E402
+from secret_shop_bot.session import apply_balance  # noqa: E402
 from secret_shop_bot.runner import Runner  # noqa: E402
 from secret_shop_bot.vision.balance import (Balance, BalanceReader, build_digit_templates,  # noqa: E402
                                             glyphs_for_training)
