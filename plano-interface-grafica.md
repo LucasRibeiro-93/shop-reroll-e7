@@ -48,8 +48,13 @@
     `config.yaml` porque desmarcar um apagaria a definição dele (ícone, preço).
 - O saldo digitado à mão nunca é salvo.
 
-### Fase D — acabamento
-- README: seção "Usando a interface", `run_gui.bat` como caminho principal. Opcional: `.exe` via PyInstaller.
+### Fase D — acabamento ✅
+- README: `run_gui.bat` como caminho principal (3 etapas, aba Sessão, salvar como padrão); os `.bat` de linha
+  de comando ficam como alternativa. Problema comum "a interface não abre".
+- `run_gui.bat` confere o tkinter antes de abrir (sem console, uma falha passaria em silêncio).
+- `config.yaml` sai do repositório e do zip: vai o `config.example.yaml`, copiado para `config.yaml` na
+  primeira execução (`config.ensure_config`). Extrair uma versão nova por cima não apaga as configurações.
+- Não feito: `.exe` via PyInstaller (opcional; o `.bat` já instala tudo sozinho).
 
 ## Testes
 - `session` e `Runner.on_status` com o `tests/fakegame.py` (sem jogo, sem interface).

@@ -6,7 +6,7 @@ import pytest
 from secret_shop_bot.config import ConfigError, load_config
 from secret_shop_bot.config_edit import format_value, save_values, set_values
 
-REPO_CONFIG = Path(__file__).parent.parent / "config.yaml"
+REPO_CONFIG = Path(__file__).parent.parent / "config.example.yaml"
 
 SAMPLE = """# topo
 input:

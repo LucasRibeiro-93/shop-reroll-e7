@@ -7,6 +7,8 @@ Automatiza o refresh do Secret Shop no cliente oficial de PC do Epic Seven e com
   continuar usando o PC.
 - Para sozinho pelo número de refreshes, pelos pisos de skystones/gold, por tela inesperada ou pela tecla de pânico.
 - Registra tudo: log, CSV de eventos e capturas de cada compra e de cada loja varrida.
+- Tem uma interface com verificação do sistema, teste sem gastar e log ao vivo. Também roda pela linha de
+  comando.
 
 > **Aviso:** automação vai contra os Termos de Serviço do jogo e pode levar a punições na conta. O bot usa
 > pausas e cliques aleatórios, mas isso não elimina o risco. Use por sua conta e risco. O software é
@@ -17,7 +19,7 @@ Automatiza o refresh do Secret Shop no cliente oficial de PC do Epic Seven e com
 | | |
 |---|---|
 | Sistema | Windows 10 ou 11 |
-| Python | 3.11 ou mais novo ([python.org](https://www.python.org/downloads/); na instalação, marque **Add python.exe to PATH**) |
+| Python | 3.11 ou mais novo ([python.org](https://www.python.org/downloads/); na instalação, marque **Add python.exe to PATH** e deixe marcado **tcl/tk and IDLE**, que a interface usa) |
 | Idioma do jogo | **Inglês** (os templates reconhecem os textos em inglês) |
 | Escala do Windows | **100%** (Configurações → Sistema → Tela → Escala) |
 | Janela do jogo | Modo janela. O bot ajusta a área do jogo para 1280×720 sozinho (`window.auto_resize`) |
@@ -33,16 +35,35 @@ Na primeira execução, os arquivos `.bat` criam um ambiente Python na pasta `.v
 ## Como usar
 
 Abra o jogo na tela do **Secret Shop**, sem nenhum diálogo aberto. Ele pode ficar atrás de outras janelas,
-mas **não minimizado**. Depois, siga esta ordem:
+mas **não minimizado**. Depois, dê dois cliques em **`run_gui.bat`**.
 
-| Passo | Arquivo | O que faz |
-|---|---|---|
-| 1 | `run_check.bat` | Captura a tela uma vez e mostra o que o bot enxerga (tela, alvos, confiança). Salva uma imagem anotada em `runs\`. **Não clica em nada.** |
-| 2 | `run_dryrun.bat` | Roda o loop completo sem gastar nada: abre os diálogos de compra e de refresh e clica em **Cancel**. |
-| 3 | `run_bot.bat` | **Modo real: gasta skystones e gold.** Mostra um resumo e só começa depois que você digitar `SIM`. |
+A janela tem três etapas, nesta ordem:
 
-Ao iniciar, o bot pergunta **quantos refreshes fazer** nesta sessão. Comece com poucos (10, depois 50) e confira
-os registros antes de sessões longas.
+| Etapa | O que faz |
+|---|---|
+| **1 · Verificar sistema** | Confere tudo sem clicar no jogo: componentes, janela, escala do Windows, tamanho da área do jogo, captura, tela do Secret Shop, saldo, teclas de atalho e pisos. Cada problema vem com o que fazer. Mostra também uma imagem do que o bot enxerga (verde = alvo disponível). |
+| **2 · Teste sem gastar** | Roda o loop completo sem gastar nada: abre os diálogos de compra e de refresh e clica em **Cancel**. Use poucos refreshes (3 a 5). |
+| **3 · Rodar de verdade** | **Gasta skystones e gold.** Mostra um resumo (saldo, limite, pisos, itens) e só começa depois da sua confirmação. |
+
+Toda etapa refaz a verificação antes de começar. O modo real não é bloqueado sem o teste, mas a janela avisa
+enquanto você não rodar um teste sem erro com a configuração atual. Mudar os itens ou o envio de cliques
+conta como outra configuração.
+
+Durante a sessão, a aba **Sessão** mostra o progresso, o saldo, os gastos e os itens comprados, com os botões
+**Pausar** e **Parar**. O log aparece ao vivo embaixo (**Detalhado** mostra tudo). Se o bot parar por erro,
+**Abrir relatório de erro** abre a pasta com as capturas e os detalhes para análise.
+
+Comece com poucos refreshes (10, depois 50) e confira os registros antes de sessões longas.
+
+### Pela linha de comando
+
+Os arquivos antigos continuam funcionando, sem interface:
+
+| Arquivo | O que faz |
+|---|---|
+| `run_check.bat` | Captura a tela uma vez e mostra o que o bot enxerga. Salva uma imagem anotada em `runs\`. **Não clica em nada.** |
+| `run_dryrun.bat` | Teste sem gastar. |
+| `run_bot.bat` | **Modo real.** Pergunta quantos refreshes fazer, mostra um resumo e só começa depois que você digitar `SIM`. |
 
 ### Teclas
 
@@ -50,16 +71,24 @@ Funcionam com qualquer janela em foco:
 
 - **Ctrl+F12**: parar. Se houver um diálogo aberto, o bot clica em Cancel antes de parar.
 - **Ctrl+F11**: pausar / retomar.
-- **Ctrl+C** na janela do bot também para.
+- **Ctrl+C** na janela do bot (linha de comando) também para.
 
 ### Saldo
 
 O bot lê o gold e os skystones no topo da tela do jogo ao iniciar e confere de novo durante a sessão. Se a
-leitura falhar, informe o saldo à mão: `run_bot.bat --gold 40000000 --skystones 20000`.
+leitura falhar, informe o saldo à mão: na interface, em **Avançado**; na linha de comando,
+`run_bot.bat --gold 40000000 --skystones 20000`.
 
 ## Configuração (`config.yaml`)
 
-O que normalmente vale a pena ajustar fica na seção `stop`:
+Na primeira execução o bot cria o `config.yaml` copiando o `config.example.yaml`. As suas mudanças ficam no
+`config.yaml`, que não vem no zip: extrair uma versão nova por cima da pasta não apaga as suas configurações.
+
+Na interface, **Salvar como padrão** grava no `config.yaml` os refreshes do modo real, os pisos e o envio de
+cliques, sem mexer no resto do arquivo (a versão anterior fica em `config.yaml.bak`). Os refreshes do teste e
+os itens marcados ficam em `interface.json`. O saldo digitado à mão nunca é salvo.
+
+Para editar à mão, o que normalmente vale a pena ajustar fica na seção `stop`:
 
 ```yaml
 stop:
@@ -72,7 +101,7 @@ stop:
 
 - Se `min_skystones` ou `min_gold` ficar **vazio**, o bot roda mesmo assim, mas avisa que não há piso e que
   pode gastar até acabar.
-- Os itens comprados ficam em `targets`. Os ritmos e as pausas ficam em `humanize`.
+- Os itens que o bot sabe comprar ficam em `targets`. Os ritmos e as pausas ficam em `humanize`.
 - Uma chave escrita errado faz o bot recusar o arquivo e dizer qual é a chave. Isso evita que um erro de
   digitação volte para o valor padrão sem você perceber.
 
@@ -91,6 +120,10 @@ Cada sessão cria uma pasta `runs\AAAA-MM-DD_HHMMSS\` com:
 - `errors\`: capturas e detalhes quando o bot para por erro.
 
 ## Problemas comuns
+
+**A interface não abre**: veja o `gui_erro.txt` na pasta do bot. Se o `run_gui.bat` disser que falta o
+tkinter, reinstale o Python pelo [python.org](https://www.python.org/downloads/) com a opção **tcl/tk and IDLE**
+marcada (ela vem marcada por padrão).
 
 **"janela não encontrada"**: o título da janela precisa ser exatamente `Epic Seven`. Se for diferente, ajuste
 `window.title` ou use `window.title_match: contains`.

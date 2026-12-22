@@ -170,10 +170,30 @@ def build_config(override: dict | None = None) -> SimpleNamespace:
     return _to_ns(merged)
 
 
+EXAMPLE_NAME = "config.example.yaml"
+
+
+def ensure_config(path: str | Path) -> bool:
+    """Create config.yaml from config.example.yaml (same folder) when it doesn't exist yet. The release zip
+    ships only the example, so unpacking a new version over the old folder keeps the user's settings.
+    Returns True when the file was created."""
+    import shutil
+
+    path = Path(path)
+    example = path.with_name(EXAMPLE_NAME)
+    if path.exists() or path.name == EXAMPLE_NAME or not example.exists():
+        return False
+    shutil.copyfile(example, path)
+    import logging
+    logging.getLogger(__name__).info("config.yaml criado a partir de %s", EXAMPLE_NAME)
+    return True
+
+
 def load_config(path: str | Path = "config.yaml") -> SimpleNamespace:
     import yaml
 
     path = Path(path)
+    ensure_config(path)
     if not path.exists():
         raise ConfigError(f"arquivo de config não encontrado: {path}")
     with path.open(encoding="utf-8") as f:

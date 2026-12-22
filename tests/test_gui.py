@@ -191,7 +191,7 @@ def test_save_as_default_writes_config_and_interface_prefs(tk_root, tmp_path):
     from secret_shop_bot.gui.app import App
 
     cfg_path = tmp_path / "config.yaml"
-    shutil.copy(Path(__file__).parent.parent / "config.yaml", cfg_path)
+    shutil.copy(Path(__file__).parent.parent / "config.example.yaml", cfg_path)
     a = App(tk.Toplevel(tk_root), load_config(cfg_path), dark=True, config_path=cfg_path)
     try:
         a.vars["real_refreshes"].set("150")

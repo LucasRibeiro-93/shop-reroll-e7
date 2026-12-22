@@ -1,4 +1,7 @@
-# Parametrização do bot. Valores ausentes usam os padrões de secret_shop_bot/config.py.
+# Modelo de configuração. Na primeira execução o bot copia este arquivo para config.yaml: edite o
+# config.yaml (ou use "Salvar como padrão" na interface), não este. Assim uma versão nova do bot extraída
+# por cima da pasta não apaga as suas configurações.
+# Valores ausentes usam os padrões de secret_shop_bot/config.py.
 
 window:
   title: "Epic Seven"

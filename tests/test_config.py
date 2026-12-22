@@ -16,7 +16,7 @@ def test_defaults_are_valid():
 
 def test_repo_config_yaml_loads():
     pytest.importorskip("yaml")
-    cfg = load_config(ROOT / "config.yaml")
+    cfg = load_config(ROOT / "config.example.yaml")
     assert cfg.capture.backend == "printwindow"
     assert cfg.humanize.click_hold_ms == [60, 140]  # filled from defaults
 
@@ -57,3 +57,22 @@ def test_stop_limits_may_be_empty():
 def test_stop_floors_must_be_non_negative_ints(key):
     with pytest.raises(ConfigError, match=key):
         build_config({"stop": {key: -5}})
+
+
+def test_missing_config_is_created_from_the_example(tmp_path):
+    pytest.importorskip("yaml")
+    from secret_shop_bot.config import ensure_config
+    example = (ROOT / "config.example.yaml").read_text(encoding="utf-8")
+    (tmp_path / "config.example.yaml").write_text(example, encoding="utf-8")
+    cfg = load_config(tmp_path / "config.yaml")
+    assert (tmp_path / "config.yaml").read_text(encoding="utf-8") == example
+    assert cfg.capture.backend == "printwindow"
+    (tmp_path / "config.yaml").write_text("dry_run: true\n", encoding="utf-8")
+    assert not ensure_config(tmp_path / "config.yaml"), "an existing config is never overwritten"
+    assert load_config(tmp_path / "config.yaml").dry_run is True
+
+
+def test_missing_config_without_example_is_an_error(tmp_path):
+    pytest.importorskip("yaml")
+    with pytest.raises(ConfigError, match="não encontrado"):
+        load_config(tmp_path / "config.yaml")
