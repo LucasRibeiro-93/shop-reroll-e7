@@ -18,7 +18,7 @@ Automatiza o refresh do Secret Shop no cliente oficial de PC do Epic Seven e com
 
 | | |
 |---|---|
-| Sistema | Windows 10 ou 11 |
+| Sistema | Windows 10 ou 11, com o **Microsoft Edge WebView2** (já vem no Windows 11 e nos Windows 10 atualizados; veja Problemas comuns) |
 | Idioma do jogo | **Inglês** (os templates reconhecem os textos em inglês) |
 | Escala do Windows | **100%** (Configurações → Sistema → Tela → Escala) |
 | Janela do jogo | Modo janela. O bot ajusta a área do jogo para 1280×720 sozinho (`window.auto_resize`) |
@@ -43,30 +43,39 @@ cliques; o código é aberto e o executável é gerado pelo GitHub Actions a par
 Abra o jogo na tela do **Secret Shop**, sem nenhum diálogo aberto. Ele pode ficar atrás de outras janelas,
 mas **não minimizado**. Depois, dê dois cliques em **`SecretShopBot.exe`**.
 
-A janela tem três etapas, nesta ordem:
+A coluna da esquerda tem as três etapas, uma embaixo da outra, cada uma com o seu botão. O cartão com a
+borda azul e a etiqueta **Próximo** é o passo recomendado; os outros mostram a situação da etapa ("Sistema
+pronto", "Feito 14:32", "Rodando…"). Nenhuma etapa fica trancada. Embaixo das etapas aparecem os pisos em uso;
+**Ajustar** abre a aba **Configurações**, onde ficam os refreshes, os pisos, os itens e o **Avançado** (envio de
+cliques e saldo digitado à mão).
 
-| Etapa | O que faz |
+| Etapa (botão) | O que faz |
 |---|---|
-| **1 · Verificar sistema** | Confere tudo sem clicar no jogo: componentes, janela, escala do Windows, tamanho da área do jogo, captura, tela do Secret Shop, saldo, teclas de atalho e pisos. Cada problema vem com o que fazer. Mostra também uma imagem do que o bot enxerga (verde = alvo disponível). |
-| **2 · Teste sem gastar** | Roda o loop completo sem gastar nada: abre os diálogos de compra e de refresh e clica em **Cancel**. Use poucos refreshes (3 a 5). |
-| **3 · Rodar de verdade** | **Gasta skystones e gold.** Mostra um resumo (saldo, limite, pisos, itens) e só começa depois da sua confirmação. |
+| **1 · Verificar sistema** (Verificar agora) | Confere tudo sem clicar no jogo: componentes, janela, escala do Windows, tamanho da área do jogo, captura, tela do Secret Shop, saldo, teclas de atalho e pisos. O resultado aparece na aba **Verificação**, com "O que fazer" embaixo de cada problema e uma imagem do que o bot enxerga (verde = alvo disponível). |
+| **2 · Teste sem gastar** (Testar N refreshes) | Roda o loop completo sem gastar nada: abre os diálogos de compra e de refresh e clica em **Cancel**. Use poucos refreshes (3 a 5). |
+| **3 · Rodar de verdade** (Rodar N refreshes) | **Gasta skystones e gold.** Mostra um resumo (saldo, limite, pisos, itens) e só começa depois da sua confirmação. |
 
 Toda etapa refaz a verificação antes de começar. O modo real não é bloqueado sem o teste, mas a janela avisa
 enquanto você não rodar um teste sem erro com a configuração atual. Mudar os itens ou o envio de cliques
 conta como outra configuração.
 
-Durante a sessão, a aba **Sessão** mostra o progresso, o saldo, os gastos e os itens comprados, com os botões
-**Pausar** e **Parar**. O log aparece ao vivo embaixo (**Detalhado** mostra tudo). Se o bot parar por erro,
+Durante a sessão, a aba **Sessão** mostra o progresso, o tempo, o saldo, os gastos e os itens comprados, com os
+botões **Pausar** e **Parar**. Fechar a janela com o bot rodando pergunta antes e para o bot com segurança. O
+registro aparece ao vivo embaixo (**Detalhado** mostra tudo). Se o bot parar por erro,
 **Abrir relatório de erro** abre a pasta com as capturas e os detalhes para análise.
 
 Comece com poucos refreshes (10, depois 50) e confira os registros antes de sessões longas.
 
+**Arte no topo (opcional):** se existir uma pasta `arte\` ao lado do programa com um `fundo.webp`, `fundo.gif`,
+`fundo.png` ou `fundo.jpg` (até 12 MB), ele aparece animado no topo da coluna da esquerda. O programa não traz
+nenhuma arte; use uma imagem sua.
+
 ### Com Python (a partir do código)
 
 O `secret-shop-bot-vX.Y.Z.zip` da release traz o código e os arquivos `.bat`. Precisa do Python 3.11 ou mais
-novo ([python.org](https://www.python.org/downloads/); na instalação, marque **Add python.exe to PATH** e deixe
-marcado **tcl/tk and IDLE**). Na primeira execução, os `.bat` criam um ambiente Python na pasta `.venv` e
-baixam as dependências (numpy, OpenCV, Pillow, PyYAML), o que precisa de internet e leva alguns minutos.
+novo ([python.org](https://www.python.org/downloads/); na instalação, marque **Add python.exe to PATH**). Na
+primeira execução, os `.bat` criam um ambiente Python na pasta `.venv` e baixam as dependências (numpy, OpenCV,
+Pillow, PyYAML e, para a interface, pywebview), o que precisa de internet e leva alguns minutos.
 
 O `run_gui.bat` abre a mesma interface do executável. Os outros rodam pela linha de comando, sem interface:
 
@@ -133,9 +142,9 @@ Cada sessão cria uma pasta `runs\AAAA-MM-DD_HHMMSS\` com:
 ## Problemas comuns
 
 **A interface não abre**: veja o `gui_erro.txt` na pasta do bot. Se o executável sumir logo depois de
-baixado, o antivírus o removeu (veja Instalação). Na versão com Python, se o `run_gui.bat` disser que falta o
-tkinter, reinstale o Python pelo [python.org](https://www.python.org/downloads/) com a opção **tcl/tk and IDLE**
-marcada (ela vem marcada por padrão).
+baixado, o antivírus o removeu (veja Instalação). Se a mensagem falar do **WebView2**, instale o "Evergreen
+Bootstrapper" em [developer.microsoft.com/microsoft-edge/webview2](https://developer.microsoft.com/microsoft-edge/webview2/)
+(é da Microsoft, gratuito, e é o mesmo componente que o Teams e o Outlook novos usam).
 
 **"janela não encontrada"**: o título da janela precisa ser exatamente `Epic Seven`. Se for diferente, ajuste
 `window.title` ou use `window.title_match: contains`.

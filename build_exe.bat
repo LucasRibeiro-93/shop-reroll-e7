@@ -9,7 +9,7 @@ if not exist ".venv\Scripts\python.exe" (
     echo Criando ambiente virtual .venv ...
     py -3 -m venv .venv || python -m venv .venv || goto :fail
 )
-".venv\Scripts\python.exe" -m pip install -q -e ".[template,mss,build]" || goto :fail
+".venv\Scripts\python.exe" -m pip install -q -e ".[template,mss,gui,build]" || goto :fail
 ".venv\Scripts\python.exe" -m PyInstaller packaging\SecretShopBot.spec --noconfirm --clean || goto :fail
 copy /y config.example.yaml dist\SecretShopBot\ >nul || goto :fail
 copy /y README.md dist\SecretShopBot\ >nul || goto :fail

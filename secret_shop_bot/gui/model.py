@@ -1,4 +1,4 @@
-"""The interface's rules, without Tk: reading the form, building the session config, deciding what can run."""
+"""The interface's rules, without any window: reading the form, building the session config, deciding what can run."""
 from __future__ import annotations
 
 import copy
@@ -38,6 +38,25 @@ def parse_int(text: str, label: str, *, required: bool, minimum: int = 0) -> int
     if not t.isdigit() or int(t) < minimum:
         raise FormError(f"{label}: digite um número inteiro" + (f" a partir de {minimum}" if minimum else ""))
     return int(t)
+
+
+BACKENDS = {"postmessage": "Direto na janela (padrão)", "mouse_borrow": "Usando o mouse por um instante"}
+
+
+def form_from(raw: dict) -> FormValues:
+    """The form as the page sends it (strings, a list of checked target names, a backend key)."""
+    g = lambda key: str(raw.get(key) or "")  # noqa: E731
+    backend = raw.get("backend") if raw.get("backend") in BACKENDS else "postmessage"
+    return FormValues(
+        test_refreshes=parse_int(g("test_refreshes"), "Refreshes no teste", required=True, minimum=1),
+        real_refreshes=parse_int(g("real_refreshes"), "Refreshes no modo real", required=False, minimum=1),
+        min_skystones=parse_int(g("min_skystones"), "Piso de skystones", required=False),
+        min_gold=parse_int(g("min_gold"), "Piso de gold", required=False),
+        targets=[str(n) for n in raw.get("targets") or []],
+        input_backend=backend,
+        gold=parse_int(g("gold"), "Gold atual", required=False),
+        skystones=parse_int(g("skystones"), "Skystones atuais", required=False),
+    )
 
 
 def effective_config(base, values: FormValues, dry_run: bool):

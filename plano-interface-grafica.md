@@ -1,5 +1,13 @@
 # Plano — Interface gráfica do Secret Shop Bot
 
+> **0.4.0:** a interface em Tkinter (fases A–D abaixo) foi substituída por uma página HTML numa janela nativa
+> (pywebview + Edge WebView2), seguindo a proposta de UX. A lógica de tela saiu do `app.py` para o
+> `gui/controller.py` (Python puro, testado sem janela); `gui/webapp.py` cria a janela e expõe a API; a página
+> fica em `gui/ui/` (HTML/CSS/JS escritos à mão, fontes OFL e ícones Material Symbols locais, sem internet).
+> Mantido: verificação antes de toda etapa, modo real só avisado (sem cadeados), Pausar/Parar, salvar como
+> padrão, pergunta ao fechar com o bot rodando. Prévia sem Python: `gui/ui/index.html?mock=<cena>` (cenas em
+> `tests/ui_mock.js`). Arte opcional e só local em `arte/` (fora do git e da release).
+
 ## Decisões
 
 | Tema | Decisão |

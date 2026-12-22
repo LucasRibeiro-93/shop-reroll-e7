@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secret Shop Bot</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Coluna da esquerda: arte, as três etapas e os limites -->
+    <aside class="rail">
+      <div class="art" id="art">
+        <img id="art-img" alt="" hidden>
+        <div class="art-shade"></div>
+        <div class="art-caption">
+          <div>
+            <h1>Secret Shop Bot</h1>
+            <p>Epic Seven · Secret Shop</p>
+          </div>
+          <span class="pill mono" id="version">v0</span>
+        </div>
+      </div>
+
+      <section class="flow" aria-labelledby="flow-title">
+        <div class="flow-head">
+          <h2 id="flow-title">Etapas</h2>
+          <span class="flow-progress" id="flow-progress">Próximo: passo 1 de 3</span>
+        </div>
+
+        <article class="step" data-step="verify">
+          <header>
+            <span class="badge">1</span>
+            <h3>Verificar sistema</h3>
+            <span class="pill step-pill"></span>
+          </header>
+          <p>Confere o jogo, a janela, a escala e o saldo. Não clica em nada.</p>
+          <button class="btn" data-action="verify"><i data-icon="fact_check"></i><span>Verificar agora</span></button>
+        </article>
+
+        <article class="step" data-step="test">
+          <header>
+            <span class="badge">2</span>
+            <h3>Teste sem gastar</h3>
+            <span class="pill step-pill"></span>
+          </header>
+          <p>Faz refreshes e cancela as compras. Não gasta nada.</p>
+          <button class="btn" data-action="test"><i data-icon="science"></i><span class="label">Testar</span></button>
+        </article>
+
+        <article class="step" data-step="real">
+          <header>
+            <span class="badge">3</span>
+            <h3>Rodar de verdade</h3>
+            <span class="pill step-pill"></span>
+          </header>
+          <p>Gasta skystones e gold. Pede confirmação antes de começar.</p>
+          <button class="btn" data-action="real"><i data-icon="play_arrow"></i><span class="label">Rodar de verdade</span></button>
+        </article>
+      </section>
+
+      <div class="limits">
+        <div>
+          <span class="muted small">Pisos (o bot para antes)</span>
+          <span class="mono" id="limits-text">–</span>
+        </div>
+        <button class="btn-link" id="limits-adjust">Ajustar</button>
+      </div>
+    </aside>
+
+    <!-- Direita: situação, abas e registro -->
+    <main class="work">
+      <header class="banner" id="banner" data-kind="warn">
+        <i data-icon="warning" id="banner-icon"></i>
+        <p id="banner-text"></p>
+        <span class="pill chip" id="targets-chip"></span>
+      </header>
+
+      <section class="panel tabs-panel">
+        <div class="tabs-bar">
+          <div class="tabs" role="tablist" aria-label="Painel principal">
+            <button role="tab" data-tab="diagnostico" aria-selected="true"><i data-icon="fact_check"></i>Verificação</button>
+            <button role="tab" data-tab="config" aria-selected="false"><i data-icon="tune"></i>Configurações</button>
+            <button role="tab" data-tab="sessao" aria-selected="false"><i data-icon="monitoring"></i>Sessão</button>
+          </div>
+          <span class="muted small" id="tabs-hint">Jogo na tela do Secret Shop, sem diálogos. Pode ficar atrás de outras janelas, não minimizado.</span>
+        </div>
+
+        <!-- Verificação -->
+        <div role="tabpanel" id="tab-diagnostico" class="tab-diag">
+          <div class="card table-card">
+            <div class="table-head"><span>Verificação</span><span>Resultado</span></div>
+            <div id="checks" class="checks">
+              <div class="empty">
+                <i data-icon="fact_check"></i>
+                <p>Clique em <b>Verificar agora</b>. Nada é clicado no jogo.</p>
+              </div>
+            </div>
+          </div>
+          <article class="card vision">
+            <header>
+              <h3>O que o bot enxerga</h3>
+              <p class="muted small">Verde = alvo disponível · cinza = já comprado</p>
+            </header>
+            <div class="vision-box" id="vision-box">
+              <i data-icon="screenshot_monitor"></i>
+              <span class="muted small">Sem captura ainda</span>
+            </div>
+            <button class="btn" id="open-image" disabled><i data-icon="open_in_new"></i><span>Abrir imagem</span></button>
+          </article>
+        </div>
+
+        <!-- Configurações -->
+        <div role="tabpanel" id="tab-config" class="tab-config" hidden>
+          <div class="card">
+            <h3>Refreshes e pisos</h3>
+            <div class="fields">
+              <label><span>Refreshes no teste</span><input data-field="test_refreshes" inputmode="numeric"></label>
+              <label><span>Refreshes no modo real</span><input data-field="real_refreshes" inputmode="numeric" placeholder="obrigatório no modo real"></label>
+              <label><span>Piso de skystones</span><input data-field="min_skystones" inputmode="numeric" placeholder="sem piso"></label>
+              <label><span>Piso de gold</span><input data-field="min_gold" inputmode="numeric" placeholder="sem piso"></label>
+            </div>
+            <p class="muted small">O bot para antes de deixar o saldo cair abaixo do piso. Piso vazio = sem piso: ele pode gastar até acabar.</p>
+          </div>
+
+          <div class="card config-side">
+            <div>
+              <h3>Comprar</h3>
+              <div id="targets" class="targets"></div>
+            </div>
+            <details id="advanced">
+              <summary><i data-icon="chevron_right"></i>Avançado</summary>
+              <div class="fields">
+                <label class="wide"><span>Envio de cliques</span><select data-field="backend" id="backend"></select></label>
+                <label><span>Gold atual</span><input data-field="gold" inputmode="numeric" placeholder="ler da tela"></label>
+                <label><span>Skystones atuais</span><input data-field="skystones" inputmode="numeric" placeholder="ler da tela"></label>
+              </div>
+              <p class="muted small">Saldo vazio = o bot lê da tela do jogo. O saldo digitado aqui vale só para esta sessão e nunca é salvo.</p>
+            </details>
+            <div class="config-actions">
+              <span class="muted small">Os valores valem para esta sessão. Para manter, salve.</span>
+              <button class="btn" id="save"><i data-icon="save"></i><span>Salvar como padrão</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sessão -->
+        <div role="tabpanel" id="tab-sessao" class="tab-sessao" hidden>
+          <div class="empty" id="session-empty">
+            <i data-icon="monitoring"></i>
+            <p>Nenhuma sessão ainda. O progresso aparece aqui quando o teste ou o modo real começar.</p>
+          </div>
+          <div id="session" hidden>
+            <div class="session-head">
+              <div>
+                <h2 id="session-mode"></h2>
+                <p class="muted" id="session-state"></p>
+              </div>
+              <div class="session-buttons">
+                <button class="btn" id="pause"><i data-icon="pause"></i><span>Pausar</span></button>
+                <button class="btn btn-danger" id="stop"><i data-icon="stop"></i><span>Parar</span></button>
+              </div>
+            </div>
+            <div class="progress">
+              <div class="progress-label"><span id="progress-text">Refresh 0 / 0</span><span class="muted mono" id="elapsed">0h00m00s</span></div>
+              <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+            <div class="stats" id="stats"></div>
+            <dl class="details">
+              <dt>Saldo</dt><dd class="mono" id="balance">–</dd>
+              <dt id="cancelled-label">Compras simuladas</dt><dd class="mono" id="cancelled">–</dd>
+            </dl>
+            <div class="session-links">
+              <button class="btn" id="open-session"><i data-icon="folder_open"></i><span>Abrir registros da sessão</span></button>
+              <button class="btn" id="open-report" hidden><i data-icon="error"></i><span>Abrir relatório de erro</span></button>
+              <span class="muted small" id="keys-hint"></span>
+            </div>
+            <pre class="summary mono" id="summary" hidden></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel log-panel" aria-label="Registro">
+        <div class="log-bar">
+          <h3>Registro</h3>
+          <select id="log-level" aria-label="Nível do registro">
+            <option value="20">Normal</option>
+            <option value="10">Detalhado</option>
+          </select>
+          <label class="toggle"><input type="checkbox" id="log-follow" checked><span>Rolar sozinho</span></label>
+          <span class="spacer"></span>
+          <button class="btn btn-small" id="log-copy"><i data-icon="content_copy"></i><span>Copiar</span></button>
+          <button class="btn btn-small" id="log-clear"><i data-icon="delete_sweep"></i><span>Limpar</span></button>
+          <button class="btn btn-small" id="open-runs"><i data-icon="folder_open"></i><span>Pasta de registros</span></button>
+        </div>
+        <div class="log mono" id="log"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Janelas de diálogo -->
+  <dialog id="confirm-dialog" class="dialog">
+    <h2 class="danger-text">Modo real: o bot vai GASTAR skystones e gold</h2>
+    <ul id="confirm-lines" class="confirm-lines"></ul>
+    <p class="warn-text" id="confirm-dry" hidden>Você ainda não rodou o teste sem gastar com esta configuração.</p>
+    <div class="dialog-buttons" id="confirm-buttons"></div>
+  </dialog>
+
+  <dialog id="close-dialog" class="dialog">
+    <h2>O bot está rodando</h2>
+    <p>Parar o bot e fechar? Ele termina no próximo ponto seguro e cancela diálogos abertos no jogo.</p>
+    <div class="dialog-buttons">
+      <button class="btn btn-primary" data-close="1">Parar e fechar</button>
+      <button class="btn" data-close="0">Continuar rodando</button>
+    </div>
+  </dialog>
+
+  <dialog id="notice-dialog" class="dialog">
+    <h2 id="notice-title"></h2>
+    <p id="notice-text"></p>
+    <div class="dialog-buttons"><button class="btn btn-primary" id="notice-ok">OK</button></div>
+  </dialog>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

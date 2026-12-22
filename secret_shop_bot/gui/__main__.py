@@ -12,7 +12,7 @@ def _run() -> int:
         # started from (a shortcut can set another working folder).
         os.chdir(Path(sys.executable).parent)
     try:
-        from secret_shop_bot.gui.app import main
+        from secret_shop_bot.gui.webapp import main
         return main()
     except SystemExit as e:
         return e.code if isinstance(e.code, int) else 0
@@ -20,12 +20,10 @@ def _run() -> int:
         text = traceback.format_exc()
         Path("gui_erro.txt").write_text(text, encoding="utf-8")
         try:
-            from tkinter import Tk, messagebox
-            root = Tk()
-            root.withdraw()
-            messagebox.showerror("Secret Shop Bot", "A interface não conseguiu abrir.\n\n"
-                                 f"{text.strip().splitlines()[-1]}\n\nDetalhes em gui_erro.txt")
-            root.destroy()
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, "A interface não conseguiu abrir.\n\n"
+                                             f"{text.strip().splitlines()[-1]}\n\nDetalhes em gui_erro.txt",
+                                             "Secret Shop Bot", 0x10)
         except Exception:
             pass
         return 1

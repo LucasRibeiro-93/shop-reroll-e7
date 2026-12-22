@@ -16,3 +16,6 @@ config.yaml.tmp
 config.yaml
 build/
 dist/
+
+# Arte capturada do jogo (direitos da Smilegate): só local, nunca no repositório nem na release
+arte/
