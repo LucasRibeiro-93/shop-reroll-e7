@@ -54,7 +54,7 @@
 - `run_gui.bat` confere o tkinter antes de abrir (sem console, uma falha passaria em silêncio).
 - `config.yaml` sai do repositório e do zip: vai o `config.example.yaml`, copiado para `config.yaml` na
   primeira execução (`config.ensure_config`). Extrair uma versão nova por cima não apaga as configurações.
-- Não feito: `.exe` via PyInstaller (opcional; o `.bat` já instala tudo sozinho).
+- `.exe` via PyInstaller: feito na 0.3.0 (`packaging/SecretShopBot.spec`, `build_exe.bat`, zip "windows" na release).
 
 ## Testes
 - `session` e `Runner.on_status` com o `tests/fakegame.py` (sem jogo, sem interface).

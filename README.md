@@ -19,23 +19,29 @@ Automatiza o refresh do Secret Shop no cliente oficial de PC do Epic Seven e com
 | | |
 |---|---|
 | Sistema | Windows 10 ou 11 |
-| Python | 3.11 ou mais novo ([python.org](https://www.python.org/downloads/); na instalação, marque **Add python.exe to PATH** e deixe marcado **tcl/tk and IDLE**, que a interface usa) |
 | Idioma do jogo | **Inglês** (os templates reconhecem os textos em inglês) |
 | Escala do Windows | **100%** (Configurações → Sistema → Tela → Escala) |
 | Janela do jogo | Modo janela. O bot ajusta a área do jogo para 1280×720 sozinho (`window.auto_resize`) |
 
-Na primeira execução, os arquivos `.bat` criam um ambiente Python na pasta `.venv` e baixam as dependências
-(numpy, OpenCV, Pillow, PyYAML). Isso precisa de internet e leva alguns minutos só nessa primeira vez.
+Não precisa instalar Python nem nada mais: o executável já leva tudo.
 
 ## Instalação
 
-1. Baixe o `secret-shop-bot-vX.Y.Z.zip` na página de [Releases](../../releases) (não o "Source code").
-2. Extraia numa pasta sua, por exemplo `C:\Jogos\secret-shop-bot`. Evite rodar de dentro do zip.
+1. Baixe o `secret-shop-bot-vX.Y.Z-windows.zip` na página de [Releases](../../releases).
+2. Extraia numa pasta sua, por exemplo `C:\Jogos\SecretShopBot`. Não rode de dentro do zip.
+3. Para atualizar, extraia a versão nova **por cima** da mesma pasta: as suas configurações (`config.yaml`,
+   `interface.json`) e os registros (`runs\`) continuam lá.
+
+Na primeira vez, o Windows pode mostrar **"O Windows protegeu o computador"** (SmartScreen), porque o
+executável não tem assinatura digital paga. Clique em **Mais informações** → **Executar assim mesmo**. Se o
+antivírus colocar o arquivo em quarentena, é um falso positivo comum em programas que capturam a tela e enviam
+cliques; o código é aberto e o executável é gerado pelo GitHub Actions a partir dele (veja
+`.github/workflows/release.yml`). Se preferir, use a versão com Python (abaixo).
 
 ## Como usar
 
 Abra o jogo na tela do **Secret Shop**, sem nenhum diálogo aberto. Ele pode ficar atrás de outras janelas,
-mas **não minimizado**. Depois, dê dois cliques em **`run_gui.bat`**.
+mas **não minimizado**. Depois, dê dois cliques em **`SecretShopBot.exe`**.
 
 A janela tem três etapas, nesta ordem:
 
@@ -55,9 +61,14 @@ Durante a sessão, a aba **Sessão** mostra o progresso, o saldo, os gastos e os
 
 Comece com poucos refreshes (10, depois 50) e confira os registros antes de sessões longas.
 
-### Pela linha de comando
+### Com Python (a partir do código)
 
-Os arquivos antigos continuam funcionando, sem interface:
+O `secret-shop-bot-vX.Y.Z.zip` da release traz o código e os arquivos `.bat`. Precisa do Python 3.11 ou mais
+novo ([python.org](https://www.python.org/downloads/); na instalação, marque **Add python.exe to PATH** e deixe
+marcado **tcl/tk and IDLE**). Na primeira execução, os `.bat` criam um ambiente Python na pasta `.venv` e
+baixam as dependências (numpy, OpenCV, Pillow, PyYAML), o que precisa de internet e leva alguns minutos.
+
+O `run_gui.bat` abre a mesma interface do executável. Os outros rodam pela linha de comando, sem interface:
 
 | Arquivo | O que faz |
 |---|---|
@@ -121,7 +132,8 @@ Cada sessão cria uma pasta `runs\AAAA-MM-DD_HHMMSS\` com:
 
 ## Problemas comuns
 
-**A interface não abre**: veja o `gui_erro.txt` na pasta do bot. Se o `run_gui.bat` disser que falta o
+**A interface não abre**: veja o `gui_erro.txt` na pasta do bot. Se o executável sumir logo depois de
+baixado, o antivírus o removeu (veja Instalação). Na versão com Python, se o `run_gui.bat` disser que falta o
 tkinter, reinstale o Python pelo [python.org](https://www.python.org/downloads/) com a opção **tcl/tk and IDLE**
 marcada (ela vem marcada por padrão).
 
@@ -130,13 +142,13 @@ marcada (ela vem marcada por padrão).
 
 **A captura veio preta**: o jogo está minimizado. Ele pode ficar atrás de outras janelas, mas não minimizado.
 
-**O `run_check.bat` não acha os alvos, ou a confiança está baixa**: confira o idioma (inglês), a escala do
+**A verificação não acha os alvos, ou a confiança está baixa**: confira o idioma (inglês), a escala do
 Windows (100%) e se a área do jogo é 1280×720. Filtros que alteram a imagem **do jogo**, como NVIDIA Freestyle,
 ReShade e Auto HDR do Windows 11, também atrapalham, porque o bot reconhece ícones e cores pelos pixels.
 
 **HDR no monitor**: o bot captura a imagem que a própria janela do jogo desenha, antes da conversão para HDR.
 Por isso o HDR do monitor, a Luz Noturna e os perfis de cor normalmente não afetam nada. Para confirmar no seu
-PC, rode o `run_check.bat` com o HDR ligado e desligado e compare as confianças no log
+PC, rode **Verificar sistema** com o HDR ligado e desligado e compare as confianças no log
 (`alvo: ... confiança=0.9x`).
 
 **O bot não clica, ou a lista não rola**: alguns PCs não aceitam cliques enviados direto para a janela. Tente

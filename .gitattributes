@@ -13,3 +13,5 @@
 /.gitignore                     export-ignore
 /.gitattributes                 export-ignore
 /plano-interface-grafica.md export-ignore
+/build_exe.bat                  export-ignore
+/packaging/                     export-ignore

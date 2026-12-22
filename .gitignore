@@ -14,3 +14,5 @@ interface.json
 config.yaml.bak
 config.yaml.tmp
 config.yaml
+build/
+dist/

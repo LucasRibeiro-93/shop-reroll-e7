@@ -1,7 +1,9 @@
 name: Release
 
-# Ao enviar uma tag vX.Y.Z: roda os testes, monta o zip (sem o que tem export-ignore no .gitattributes)
-# e publica uma release no GitHub com o zip anexado.
+# Ao enviar uma tag vX.Y.Z: roda os testes, gera o SecretShopBot.exe (packaging/SecretShopBot.spec), monta os
+# zips e publica uma release no GitHub com os dois anexados:
+#   secret-shop-bot-vX.Y.Z-windows.zip  pasta com o .exe, sem precisar de Python (o principal)
+#   secret-shop-bot-vX.Y.Z.zip          código com os .bat (sem o que tem export-ignore no .gitattributes)
 on:
   push:
     tags: ["v*"]
@@ -32,8 +34,17 @@ jobs:
 
       - name: Testes
         run: |
-          python -m pip install -q -e ".[template,dev]"
+          python -m pip install -q -e ".[template,mss,dev,build]"
           python -m pytest -q
+
+      - name: Gera o executável
+        run: |
+          python -m PyInstaller packaging/SecretShopBot.spec --noconfirm
+          cp config.example.yaml README.md dist/SecretShopBot/
+          cp LICENSE dist/SecretShopBot/LICENSE.txt
+          name="secret-shop-bot-${GITHUB_REF_NAME}-windows"
+          python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', 'dist', 'SecretShopBot')" "$name"
+          echo "EXE_ZIP=$name.zip" >> "$GITHUB_ENV"
 
       - name: Monta o zip
         run: |
@@ -44,4 +55,4 @@ jobs:
       - name: Publica a release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" "$EXE_ZIP" "$ZIP" --title "$GITHUB_REF_NAME" --generate-notes

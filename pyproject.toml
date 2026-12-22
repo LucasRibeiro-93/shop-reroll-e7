@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "secret-shop-bot"
-version = "0.2.0"
+version = "0.3.0"
 description = "Secret Shop refresh automation for the Epic Seven PC client"
 requires-python = ">=3.11"
 license = {text = "MIT"}
@@ -21,6 +21,7 @@ ocr = ["rapidocr-onnxruntime>=1.3"]
 tesseract = ["pytesseract>=0.3.10"]   # also needs the Tesseract binary on PATH
 mss = ["mss>=9"]                       # capture.backend: mss
 dev = ["pytest>=8"]
+build = ["pyinstaller>=6.10"]                # build_exe.bat: SecretShopBot.exe
 
 [project.scripts]
 secret-shop-bot = "secret_shop_bot.main:main"
